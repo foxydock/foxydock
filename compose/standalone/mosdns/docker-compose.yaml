@@ -6,7 +6,7 @@ services:
   mosdns:
     labels:
       - com.centurylinklabs.watchtower.enable=false
-    image: irinesistiana/mosdns:v5.3.1
+    image: irinesistiana/mosdns:v5.3.4
     container_name: mosdns
     pull_policy: always
     volumes:

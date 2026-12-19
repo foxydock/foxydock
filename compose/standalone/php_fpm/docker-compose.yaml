@@ -6,7 +6,7 @@ services:
     labels:
       - com.centurylinklabs.watchtower.enable=false
       - cc.xfl12345.code.share.docker.setup.localbuild=true
-    # image: php:8.3.3-fpm-bookworm
+    # image: php:8.6-fpm-trixie
     image: localbuild/php-fpm
     container_name: php-fpm
     pull_policy: build

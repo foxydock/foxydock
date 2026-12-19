@@ -11,7 +11,7 @@ services:
         required: false
     labels:
       - com.centurylinklabs.watchtower.enable=false
-    image: mariadb:11
+    image: mariadb:12
     container_name: mariadb
     pull_policy: always
     volumes:

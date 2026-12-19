@@ -1,4 +1,4 @@
-FROM debian:bookworm
+FROM debian:trixie
 # ENV TZ=Asia/Shanghai
 ENV TZ=Asia/Hongkong
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone && dpkg-reconfigure --frontend noninteractive tzdata

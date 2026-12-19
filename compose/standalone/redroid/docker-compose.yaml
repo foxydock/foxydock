@@ -13,7 +13,7 @@ services:
       - net.ipv6.conf.all.accept_ra=2
       - net.ipv6.conf.all.proxy_ndp=1
       - net.ipv6.conf.all.autoconf=1
-    image: redroid/redroid:13.0.0-latest
+    image: redroid/redroid:16.0.0-latest
     container_name: redroid
     volumes:
       - /mnt/justsave/docker/volume/default/redroid/moved_root/data:/data

@@ -18,7 +18,7 @@ services:
       - ALL
     security_opt:
       - apparmor=unconfined
-    image: gravitl/netclient:v0.26.0
+    image: gravitl/netclient:v1.8.0
     container_name: netclient
     volumes:
       - /mnt/justsave/docker/volume/default/netmaker/moved_root/etc/netclient:/etc/netclient
@@ -36,7 +36,7 @@ services:
         required: true # default
       - path: /mnt/justsave/docker/env/default/netmaker/netmaker.env
         required: false
-    image: gravitl/netmaker:v0.26.0
+    image: gravitl/netmaker:v1.8.0
     container_name: netmaker
     volumes:
       # storage for mqtt
@@ -61,7 +61,7 @@ services:
     #   # config-dependant vars
     #   # URL where UI will send API requests. Change based on SERVER_HOST, SERVER_HTTP_HOST, and API_PORT
     #   BACKEND_URL: "https://api.example.com"
-    image: gravitl/netmaker-ui:v0.26.0
+    image: gravitl/netmaker-ui:v1.8.0
     container_name: netmaker-ui
     logging:
       options:
@@ -125,7 +125,7 @@ services:
         required: true
       - path: /mnt/justsave/docker/env/default/netmaker/netmaker.env
         required: true
-    image: eclipse-mosquitto:2.0.15-openssl
+    image: eclipse-mosquitto:2.1.4-alpine
     container_name: mq
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf

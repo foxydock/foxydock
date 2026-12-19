@@ -16,7 +16,7 @@ services:
       - cc.xfl12345.code.share.docker.setup.localbuild=true
     security_opt:
       - apparmor=unconfined
-    # image: jenkins/jenkins:lts-jdk17 # jenkinsci/blueocean 镜像仅支持 amd64 架构，故ARM架构主机不能使用。如果执意使用会产生性能问题和其它奇怪的问题。
+    # image: jenkins/jenkins:lts-jdk21 # jenkinsci/blueocean 镜像仅支持 amd64 架构，故ARM架构主机不能使用。如果执意使用会产生性能问题和其它奇怪的问题。
     image: localbuild/jenkins
     container_name: jenkins
     pull_policy: build

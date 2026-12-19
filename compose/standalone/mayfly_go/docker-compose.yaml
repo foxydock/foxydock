@@ -13,11 +13,11 @@ services:
         required: false
     labels:
       - com.centurylinklabs.watchtower.enable=false
-    image: mayfly/mayfly-go:v1.8.8
+    image: mayfly/mayfly-go:v1.12.6
     container_name: mayfly-go
     pull_policy: build
     build:
-      context: https://gitee.com/dromara/mayfly-go.git#v1.8.8
+      context: https://gitee.com/dromara/mayfly-go.git#v1.12.6
       dockerfile: Dockerfile
       pull: true
     volumes:

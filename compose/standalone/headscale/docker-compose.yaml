@@ -13,7 +13,7 @@ services:
       - net.ipv6.conf.all.accept_ra=2
       - net.ipv6.conf.all.proxy_ndp=1
       - net.ipv6.conf.all.autoconf=1
-    image: headscale/headscale:0.23.0
+    image: headscale/headscale:0.29.8
     container_name: headscale
     pull_policy: always
     volumes:

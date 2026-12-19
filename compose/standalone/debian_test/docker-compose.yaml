@@ -1,7 +1,7 @@
 # version: "3"
 services:
   debian_test:
-    image: debian:bookworm
+    image: debian:trixie
     container_name: debian-test
     pull_policy: always
     volumes:

@@ -1,4 +1,4 @@
-FROM php:7.4-fpm-bullseye
+FROM php:8.6-fpm-trixie
 # RUN apt update && apt install -y \
 # 		libfreetype-dev \
 # 		libjpeg62-turbo-dev \

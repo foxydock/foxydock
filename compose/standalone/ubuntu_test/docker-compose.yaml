@@ -1,7 +1,7 @@
 # version: "3"
 services:
   ubuntu_test:
-    image: ubuntu:24.04
+    image: ubuntu:26.04
     container_name: ubuntu-test
     pull_policy: always
     volumes:

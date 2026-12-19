@@ -5,4 +5,4 @@ services:
   gitlab:
     build:
       args:
-        - BASE_IMAGE_TAG=yrzr/gitlab-ce-arm64v8:16.10.1-ce.0
+        - BASE_IMAGE_TAG=yrzr/gitlab-ce-arm64v8:18.9.0-ce.0
