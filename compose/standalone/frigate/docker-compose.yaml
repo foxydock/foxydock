@@ -22,7 +22,6 @@ services:
     #   - /dev/dri/renderD128:/dev/dri/renderD128 # For intel hwaccel, needs to be updated for your hardware
     volumes:
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
       # 持久化
       - /mnt/justsave/docker/volume/default/frigate/moved_root/config:/config

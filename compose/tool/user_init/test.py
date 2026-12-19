@@ -168,7 +168,7 @@ def main() -> int:
     FORWARD_KEYS.extend(load_forward_keys())
     assert_eq(
         set(FORWARD_KEYS),
-        {"PUID", "PGID", "SUDO_USER"},
+        {"PUID", "PGID", "SUDO_USER", "TZ"},
         "foxydock_env.py 输出透传环境变量键",
     )
     keys_result = run_tool("--print-env-keys")

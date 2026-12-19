@@ -15,7 +15,6 @@ services:
     pull_policy: always
     volumes:
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
       # 持久化
       # See https://jfrog.com/help/r/jfrog-installation-setup-documentation/generic-directory-layout

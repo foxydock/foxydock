@@ -37,7 +37,6 @@ services:
     volumes:
       - /mnt/justsave/docker/volume/default/clash/moved_root/config/caddy:/config/caddy
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     logging:
       options:

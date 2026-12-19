@@ -14,7 +14,6 @@ services:
       # nginx ssl cert
       - /mnt/justsave/docker/volume/default/nginx/moved_root/etc/nginx/ssl:/etc/nginx/ssl:ro
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
       # # 共享host的可信SSL证书环境
       # - /etc/ssl:/etc/ssl:ro

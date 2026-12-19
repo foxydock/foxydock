@@ -16,7 +16,6 @@ services:
     pull_policy: always
     volumes:
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
       # 持久化
       - /mnt/justsave/docker/volume/default/gitea/moved_root/data:/data

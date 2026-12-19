@@ -20,7 +20,6 @@ services:
     volumes:
       - /mnt/justsave/docker/volume/default/wg_easy/moved_root/etc/wireguard:/etc/wireguard
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     logging:
       options:

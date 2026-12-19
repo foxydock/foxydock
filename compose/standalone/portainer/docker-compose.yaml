@@ -18,7 +18,6 @@ services:
       # 挂载 docker socket ，直通宿主机
       - /var/run/docker.sock:/var/run/docker.sock
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     logging:
       options:

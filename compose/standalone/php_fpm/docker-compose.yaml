@@ -16,7 +16,6 @@ services:
       pull: true
     volumes:
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
       # nginx conf file
       - /mnt/justsave/docker/volume/default/nginx/moved_root/etc/nginx/nginx.conf:/etc/nginx/nginx.conf:ro

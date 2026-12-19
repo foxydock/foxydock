@@ -21,7 +21,6 @@ services:
       - /mnt/justsave/docker/volume/default/headscale/moved_root/etc/headscale:/etc/headscale
       - /var/run/headscale:/var/run/headscale
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     command: serve
     logging:

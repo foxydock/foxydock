@@ -24,7 +24,6 @@ services:
       # UNIX Domain Socket
       - /var/run/tailscale:/var/run/tailscale
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     # command: "tailscaled"
     logging:

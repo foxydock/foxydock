@@ -22,7 +22,6 @@ services:
       # healthcheck 小工具
       - ./my_mariadb_healthcheck.sh:/my_mariadb_healthcheck.sh:ro
       # 共享host的时间环境
-      - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     healthcheck:
       # test: ["CMD-SHELL", "mariadb-admin ping --socket=/run/mysqld/mysqld.sock -u healthcheck"]
