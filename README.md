@@ -25,7 +25,7 @@
 
 ## Quick Start
 
-* 首次使用需要运行一次 `./compose/user_init.sh`，按提示选择统一运行身份；脚本会准备好后续可修改的 `./env/private/global_default.env`、共享身份片段 `./compose/snippets/private/identity.yaml` 以及身份相关 APP 的 `docker-compose.override.yaml`，并修正相关卷目录属主。
+* 首次使用需要运行一次 `./compose/user_init.sh`，按提示选择统一运行身份；脚本会准备好后续可修改的 `./env/default/global.env`、共享身份片段 `./compose/snippets/default/identity.yaml` 以及身份相关 APP 的 `docker-compose.override.yaml`，并修正相关卷目录属主。
 * 需要重新选择身份时运行 `./compose/user_init.sh --reconfigure`；非交互环境可导出 `PUID`、`PGID` 跳过选择。
 * 配合 `./compose/standalone` 各个 APP 目录里的 `README.MD` 使用。  
   （注意，这些 `README.MD` 不一定是最新的，不一定跟得上官方发布的新版本。如有过时内容，欢迎提交 PR 修正）
@@ -41,46 +41,52 @@
 
 ### 通用命名空间
 
-在需要按用途分类的位置，目录按「命名空间/APP」或「命名空间」组织：
+在需要按用途分类的位置，目录按「命名空间/APP」或「命名空间」组织；多 namespace 目录除 `example` 外均由 Git 忽略。
 
 | 命名空间 | 用途 | Git |
 |---|---|---|
 | `example` | 可公开的示例、模板，不含真实密钥和运行状态 | 跟踪 |
-| `default` | 运行期默认数据与配置区，按 APP 再分目录 | 忽略 |
-| `private` | 用户自定义的私有共享配置 | 忽略 |
+| `default` | 多 namespace 设计下的默认 namespace，实际内容按 APP 组织（如 `env/default/<app>`、`volume/default/<app>`） | 忽略 |
+| `private` | 仅用于单一 namespace 场景的私有配置区，不承载 `<app>` 分层 | 忽略 |
 
 实际目录划分：
 
-```text
-compose/
-  standalone/<app>/          # 各 APP 的独立 compose
-  all_in_one/                # 生产聚合 compose
-  snippets/
-    example/                 # 公开示例片段
-    private/                 # 用户自定义的私有片段（忽略）
-  tool/                      # 维护工具与工具容器
-  build_resource/            # 公共构建资源
-env/
-  example/                   # 公开示例环境变量（如 global_default.env）
-  private/                   # 用户自定义的全局私有环境变量（忽略）
-  default/<app>/             # APP 专属私有环境变量（忽略）
-volume/
-  example/<app>/             # 公开示例数据/模板
-  default/<app>/             # APP 运行期持久化数据（忽略）
+```mermaid
+---
+config:
+  treeView:
+    showIcons: true
+---
+treeView-beta
+    compose/
+        standalone/<app>/ ## 各 APP 的独立 compose
+        all_in_one/ ## 生产聚合 compose
+        snippets/
+            example/ ## 公开示例片段
+            default/ ## 默认命名空间片段（忽略）
+        tool/ ## 维护工具与工具容器
+        build_resource/ ## 公共构建资源
+    env/
+        example/ ## 公开示例环境变量（如 global.env）
+        default/ ## 默认命名空间（忽略）
+            global.env ## 跨 APP 共享的全局 env
+            <app>/ ## APP 专属私有 env
+    volume/
+        example/<app>/ ## 公开示例数据/模板
+        default/<app>/ ## APP 运行期持久化数据（忽略）
 ```
 
 ### 各目录职责
 
 * `./compose/standalone/<app>/`：只存放该 APP 的 compose 配置；可以直接进入目录执行 `docker compose up -d`。
 * `./compose/all_in_one/`：生产聚合配置，用于统一拉起已投产 APP 并管理启动顺序。
-* `./compose/snippets/<namespace>/`：跨 APP 共享的 compose 片段；`private` 留给用户自定义和覆盖，Git 忽略。
+* `./compose/snippets/<namespace>/`：跨 APP 共享的 compose 片段；`example` 是公开示例片段，`default` 是默认命名空间片段，留给用户自定义和覆盖，Git 忽略。
 * `./compose/tool/`：维护工具，包含容器化脚本的 compose 定义与测试用例。
 * `./compose/build_resource/`：公共构建资源。
-* `./compose` 中可被 Git 跟踪的文件不得包含敏感信息；`docker-compose.yaml` 推荐通过 `extends`/`include` 引用可公开模板或 `./compose/snippets/private` 中的片段。
-* `./compose` 下的 `default.env` 由本项目统一维护，不应自行修改。
-* `./env/example/`：公开示例环境变量，由 Git 跟踪，例如 `global_default.env`。
-* `./env/private/`：用户自定义的全局私有环境变量目录，被 Git 忽略；`global_default.env` 以 `./env/example/global_default.env` 为模板，可按需修改，统一身份区块由项目维护。
-* `./env/default/<app>/`：APP 专属私有环境变量，通过 `env_file` 引用，被 Git 忽略。
+* `./compose` 中可被 Git 跟踪的文件不得包含敏感信息；`docker-compose.yaml` 推荐通过 `extends`/`include` 引用可公开模板或 `./compose/snippets/default` 中的片段。
+* `./compose/standalone/<app>/` 下的 `*default*.env` 是项目维护的默认 env，不应自行修改。
+* `./env/example/`：公开示例环境变量，由 Git 跟踪，例如 `global.env`。
+* `./env/default/`：默认命名空间的实际环境变量目录，被 Git 忽略；`global.env` 以 `./env/example/global.env` 为模板，可按需修改，统一身份区块由项目维护；`<app>/` 下存放该 APP 专属的私有 env，与 `./volume/default/<app>/` 同构。
 * `./volume/example/<app>/`：公开示例数据与配置模板，由 Git 跟踪。
 * `./volume/default/<app>/`：APP 运行期持久化数据，被 Git 忽略。
 
@@ -88,8 +94,8 @@ volume/
 
 所有容器共用同一个普通用户 UID/GID；该身份从宿主机现有普通用户/组中选择并应用到容器配置。
 
-* 默认值为 `1000:1000`；实际值保存在 `./env/private/global_default.env` 的 `PUID`、`PGID` 中。
-* 直接声明 `user:` 字段的服务，通过 `docker-compose.override.yaml` 里的 `extends` 与 `./compose/snippets/private/identity.yaml` 覆盖；其余身份相关服务统一注入 `PUID`、`PGID`。
+* 默认值为 `1000:1000`；实际值保存在 `./env/default/global.env` 的 `PUID`、`PGID` 中。
+* 直接声明 `user:` 字段的服务，通过 `docker-compose.override.yaml` 里的 `extends` 与 `./compose/snippets/default/identity.yaml` 覆盖；其余身份相关服务统一注入 `PUID`、`PGID`。
 * gitea 通过入口脚本将 `PUID`/`PGID` 映射为镜像内部使用的 `USER_UID`/`USER_GID`；ttyd 使用独立身份（PUID/PGID=33），不参与统一覆盖。
 
 ### WebAPP 端口号分配

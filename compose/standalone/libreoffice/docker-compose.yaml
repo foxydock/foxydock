@@ -2,7 +2,7 @@
 services:
   libreoffice:
     env_file:
-      - path: /mnt/justsave/docker/env/private/global_default.env
+      - path: /mnt/justsave/docker/env/default/global.env
         required: true
       - path: ./default.env
         required: true # default

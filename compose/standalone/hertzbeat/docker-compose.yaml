@@ -5,7 +5,7 @@
 services:
   hertzbeat:
     env_file:
-      - path: /mnt/justsave/docker/env/private/global_default.env
+      - path: /mnt/justsave/docker/env/default/global.env
         required: true
       - path: /mnt/justsave/docker/env/default/hertzbeat/docker.env
         required: false

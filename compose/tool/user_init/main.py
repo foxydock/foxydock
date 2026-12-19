@@ -102,7 +102,7 @@ def die(message: str, code: int = 1) -> NoReturn:
 class InitPaths:
     project_root: Path
     compose_dir: Path
-    env_private_dir: Path
+    env_default_dir: Path
     global_env: Path
     example_env: Path
     legacy_env: Path
@@ -117,11 +117,11 @@ class InitPaths:
         return cls(
             project_root=root,
             compose_dir=compose_dir,
-            env_private_dir=root / "env" / "private",
-            global_env=root / "env" / "private" / "global_default.env",
-            example_env=root / "env" / "example" / "global_default.env",
+            env_default_dir=root / "env" / "default",
+            global_env=root / "env" / "default" / "global.env",
+            example_env=root / "env" / "example" / "global.env",
             legacy_env=compose_dir / "global_default.env",
-            snippets_dir=compose_dir / "snippets" / "private",
+            snippets_dir=compose_dir / "snippets" / "default",
             owner_uid=root_stat.st_uid,
             owner_gid=root_stat.st_gid,
         )
@@ -291,9 +291,9 @@ def write_if_changed(
     return True
 
 
-def ensure_global_default_env(paths: InitPaths) -> None:
+def ensure_global_env(paths: InitPaths) -> None:
     owner = (paths.owner_uid, paths.owner_gid)
-    ensure_dir(paths.env_private_dir, owner)
+    ensure_dir(paths.env_default_dir, owner)
 
     if paths.global_env.is_symlink() and not paths.global_env.exists():
         paths.global_env.unlink()
@@ -548,7 +548,7 @@ def build_override_content(app_dir: str, service_name: str, mode: str) -> str:
         "services:\n"
         f"  {service_name}:\n"
         "    extends:\n"
-        f"      file: ../../snippets/private/{IDENTITY_SNIPPET_NAME}\n"
+        f"      file: ../../snippets/default/{IDENTITY_SNIPPET_NAME}\n"
         f"      service: identity_{mode}\n"
     )
 
@@ -653,7 +653,7 @@ def main() -> int:
     except OSError as exc:
         die(f"错误：无法读取宿主账户文件：{exc}")
 
-    ensure_global_default_env(paths)
+    ensure_global_env(paths)
     existing_puid = read_env_value(paths.global_env, ENV_PUID)
     existing_pgid = read_env_value(paths.global_env, ENV_PGID)
     env_puid = os.environ.get(ENV_PUID, "")

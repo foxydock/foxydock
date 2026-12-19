@@ -4,7 +4,7 @@
 services:
   jfrog_artifactory_oss:
     env_file:
-      - path: /mnt/justsave/docker/env/private/global_default.env
+      - path: /mnt/justsave/docker/env/default/global.env
         required: true
       - path: ./default_jfrog_artifactory_oss.env
         required: true # default

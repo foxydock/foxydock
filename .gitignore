@@ -8,9 +8,10 @@
 __pycache__/
 *.pyc
 /compose/global_default.env
-/compose/snippets/private/
+/compose/snippets/*
 /compose/standalone/test
 /compose/standalone/tmp
 
 !/volume/example/
 !/env/example/
+!/compose/snippets/example/

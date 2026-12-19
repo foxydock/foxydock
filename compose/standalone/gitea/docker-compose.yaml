@@ -4,7 +4,7 @@
 services:
   gitea:
     env_file:
-      - path: /mnt/justsave/docker/env/private/global_default.env
+      - path: /mnt/justsave/docker/env/default/global.env
         required: true
       - path: ./gitea_default.env
         required: true # default
@@ -35,7 +35,7 @@ services:
 
   gitea_runner:
     env_file:
-      - path: /mnt/justsave/docker/env/private/global_default.env
+      - path: /mnt/justsave/docker/env/default/global.env
         required: true
       - path: ./gitea_runner_default.env
         required: true # default

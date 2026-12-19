@@ -1,0 +1,16 @@
+services:
+  migration:
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONUTF8: "1"
+    user: "0:0"  # 改写文件后需要恢复文件属主
+    image: python:3-alpine
+    working_dir: /mnt/justsave/docker/docs/markdown/migration/by-tag/0.2.0
+    volumes:
+      - ../../../../..:/mnt/justsave/docker
+    command: ["python3", "main.py"]
+    logging:
+      options:
+        max-size: 4m
+    network_mode: none

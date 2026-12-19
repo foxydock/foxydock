@@ -64,7 +64,7 @@ def chown_tree(root: Path, uid: int, gid: int) -> None:
 
 
 def generated_files() -> list[Path]:
-    paths = list((WORK / "compose/snippets/private").glob("*.yaml"))
+    paths = list((WORK / "compose/snippets/default").glob("*.yaml"))
     paths += list((WORK / "compose/standalone").glob("*/docker-compose.override.yaml"))
     return sorted(paths)
 
@@ -119,7 +119,7 @@ def setup() -> None:
 
     for override in (WORK / "compose/standalone").glob("*/docker-compose.override.yaml"):
         override.unlink()
-    snippets_dir = WORK / "compose/snippets/private"
+    snippets_dir = WORK / "compose/snippets/default"
     if snippets_dir.exists():
         shutil.rmtree(snippets_dir)
 
@@ -190,13 +190,13 @@ def main() -> int:
     legacy = WORK / "compose/global_default.env"
     assert_eq(legacy.is_symlink() or legacy.exists(), False, "遗留软链接已清理")
 
-    env_path = WORK / "env/private/global_default.env"
+    env_path = WORK / "env/default/global.env"
     env_text = env_path.read_text(encoding="utf-8")
     assert_contains(env_text, f"PUID={TARGET_UID}\n", "全局 env 写入 PUID")
     assert_contains(env_text, f"PGID={TARGET_GID}\n", "全局 env 写入 PGID")
     assert_eq("APP_UID=" in env_text or "USER_UID=" in env_text, False, "全局 env 不含非约定别名")
 
-    snippet_path = WORK / "compose/snippets/private/identity.yaml"
+    snippet_path = WORK / "compose/snippets/default/identity.yaml"
     snippet_text = snippet_path.read_text(encoding="utf-8")
     assert_contains(snippet_text, "identity_user:", "共享片段包含 user 模板")
     assert_contains(snippet_text, f'user: "{TARGET_UID}:{TARGET_GID}"', "user 型身份写入模板")
@@ -205,7 +205,7 @@ def main() -> int:
     assert_contains(snippet_text, f'PGID: "{TARGET_GID}"', "env 型身份写入 PGID")
     assert_eq("USER_UID" in snippet_text or "USER_GID" in snippet_text, False, "共享片段不含 USER_UID/USER_GID")
     assert_eq(
-        sorted(path.name for path in (WORK / "compose/snippets/private").glob("*.yaml")),
+        sorted(path.name for path in (WORK / "compose/snippets/default").glob("*.yaml")),
         ["identity.yaml"],
         "仅保留共享身份片段",
     )
@@ -213,7 +213,7 @@ def main() -> int:
     override = WORK / "compose/standalone/clash/docker-compose.override.yaml"
     override_text = override.read_text(encoding="utf-8")
     assert_contains(override_text, "    extends:", "override 使用 extends")
-    assert_contains(override_text, "file: ../../snippets/private/identity.yaml", "override 引用共享片段")
+    assert_contains(override_text, "file: ../../snippets/default/identity.yaml", "override 引用共享片段")
     assert_contains(override_text, "service: identity_user", "override 引用 user 模板")
     gitea_override = WORK / "compose/standalone/gitea/docker-compose.override.yaml"
     assert_contains(
@@ -274,7 +274,7 @@ def main() -> int:
     assert_contains(third.stdout, "已跳过卷属主修正", "--skip-ownership 生效")
     assert_eq(owner(keep), (OWNER_UID, OWNER_GID), "--skip-ownership 不改卷属主")
     assert_contains(
-        (WORK / "env/private/global_default.env").read_text(encoding="utf-8"),
+        (WORK / "env/default/global.env").read_text(encoding="utf-8"),
         f"PUID={TARGET_UID_2}\n",
         "--reconfigure 更新 PUID",
     )
