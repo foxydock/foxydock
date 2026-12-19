@@ -2,7 +2,7 @@
 services:
   ubuntu4build:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: ./default.env
         required: true # default

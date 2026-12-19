@@ -1,12 +1,16 @@
 /.idea
 /.vscode
 /volume/*
-/env
+/env/*
 **/docker-compose.yml
 **/docker-compose.override.yaml
 **/*.bak
+__pycache__/
+*.pyc
 /compose/global_default.env
+/compose/snippets/private/
 /compose/standalone/test
 /compose/standalone/tmp
 
 !/volume/example/
+!/env/example/

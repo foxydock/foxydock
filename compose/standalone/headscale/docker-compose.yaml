@@ -39,13 +39,13 @@ services:
   # official repo URL=https://github.com/gurucomputing/headscale-ui
   headscale_webui:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: ./default_headscale_webui.env
         required: true # default
       - path: /mnt/justsave/docker/env/default/headscale/headscale-webui.env
         required: false
-    user: '1000'
+    user: '1000:1000'
     image: ghcr.io/gurucomputing/headscale-ui:latest
     container_name: headscale-webui
     pull_policy: always

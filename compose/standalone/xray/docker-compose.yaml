@@ -5,7 +5,7 @@
 services:
   xray:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
     labels:
       - com.centurylinklabs.watchtower.enable=false

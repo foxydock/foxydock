@@ -5,7 +5,7 @@
 services:
   watchtower:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: /mnt/justsave/docker/env/default/watchtower/docker.env
         required: false

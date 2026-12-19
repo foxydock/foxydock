@@ -1,4 +1,4 @@
-# docker-setup
+# foxydock
 
 高度可复用的 docker 配置，开源出来方便大家抄作业，同时制定虚空标准。
 
@@ -15,7 +15,7 @@
 * [x] volume 目录结构加个 namespace 层级
 * [ ] NGINX 的 "jquery-like" snippets 重命名
 * [ ] 尝试使用 traefik 之类的根据取代现有 NGINX 部分套件
-* [ ] 上线 docker-setup WebUI
+* [ ] 上线 foxydock WebUI
 * [ ] 新版迁移助手及文档
 
 ## 重大破坏性更新
@@ -23,31 +23,78 @@
 * 2025年3月31日 提交 HASH `b3825b27a720db408a1d681619424a7a8ef0788b` 为最后一版，以 `/media` 为默认持久化目录。
   * 迁移帮助文档见 [step.md](./docs/markdown/migration/by-commit-sha1/980d68c01d8fc2d18333d6aa97c86515e84629ca/step.md)
 
-## 说明与约定
+## Quick Start
 
-* 所有 docker APP 相关的配置文件和持久化数据都应位于 `/mnt/justsave/docker` 目录之下。**后文相对路径均以该目录为根目录**。  
-* 所有目录名称命名不得含有中横线以及其它特殊符号。若一定要有，则使用下划线代替。  
-* 所有 APP 配置均必须以各自 APP 的名称新建一个该 APP 的专属目录，禁止“乱拉屎”。必须遵守该约定的目录包括但不限于 `./compose/standalone` 、 `./env` 和 `./volume` 。  
-* `./compose` 是存放所有 docker compose 配置文件 `docker-compose.yml` 的目录。  
-* `./compose` 的所有子对象（除了文件名为 `docker-compose.yml` 的文件）不得包含敏感信息的配置，以保持可安全开源的状态。  
-* `./compose` 的所有子对象中，文件名为 `docker-compose.yml` 的文件，推荐使用 `extends` 或者 `include` 关键字引用 `docker-compose*.example.yml` 文件，以便获得持续的维护支持同时减少空间占用。  
-* `./env` 是存放所有包含敏感信息的配置文件的目录。应始终保持防止添加到 git 仓库。  
-* docker compose 涉密环境变量存放到 `./env` 并使用关键字 `env_file` 引用。  
-* 所有 APP 的 docker compose 配置文件的目录都只能存放在目录 `./compose/standalone` 。
-* `./compose/all_in_one` 是存放投入生产的 docker compose 配置文件的目录。用以方便重装系统后只用一条命令拉起所有已配置的已投入过生产的 docker 容器，也为了方便统一管理生产 APP 以及指定 APP 开机启动的先后顺序。  
-* `./compose/standalone` 目录这般结构，是为了方便命令行 cd 进目录时，直接一条 `docker compose up -d` 运行 APP 。  
-* `./compose` 目录下的所有子对象中，文件名为 `default.env` 的文件不允许自行修改，由本项目控制。  
-* `./volume` 是存放所有 docker APP 持久化数据的默认目录。  
-* 每新增一个不能登录的系统普通用户时，往 `./compose/user_init.sh` 里添加，使用脚本完成用户添加，而非手动敲 useradd/adduser 命令，毕竟人总是非常容易犯错的。  
-* Web APP 端口号固定。需要添加请开 Pull Request 。  
-
-## 食用准备
-
-* 需要运行一次 `./compose/user_init.sh` ，然后再跑容器。
-* 配合 `./compose/standalone` 各个 APP 目录里的 `README.MD` 食用。  
+* 首次使用需要运行一次 `./compose/user_init.sh`，按提示选择统一运行身份；脚本会准备好后续可修改的 `./env/private/global_default.env`、`./compose/snippets/private/*` 以及身份相关 APP 的 `docker-compose.override.yaml`，并修正相关卷目录属主。
+* 需要重新选择身份时运行 `./compose/user_init.sh --reconfigure`；非交互环境可导出 `PUID`、`PGID` 跳过选择。
+* 配合 `./compose/standalone` 各个 APP 目录里的 `README.MD` 使用。  
   （注意，这些 `README.MD` 不一定是最新的，不一定跟得上官方发布的新版本。如有过时内容，欢迎提交 PR 修正）
 
-## WebAPP 端口号分配
+## 说明与约定
+
+### 根目录与命名规则
+
+* 所有 docker APP 相关的配置文件和持久化数据都应位于 `/mnt/justsave/docker` 目录之下，后文相对路径均以该目录为根目录。
+* 目录名只使用小写字母、数字、下划线，不得包含中横线或其它特殊符号。
+* APP 专属目录名必须与 APP 名称一致，所有 APP 专属的配置都必须放入各自的专属目录。
+* `example`、`default`、`private` 是保留的通用命名空间名，不能用作 APP 名称。
+
+### 通用命名空间
+
+在需要按用途分类的位置，目录按「命名空间/APP」或「命名空间」组织：
+
+| 命名空间 | 用途 | Git |
+|---|---|---|
+| `example` | 可公开的示例、模板，不含真实密钥和运行状态 | 跟踪 |
+| `default` | 运行期默认数据与配置区，按 APP 再分目录 | 忽略 |
+| `private` | 用户自定义的私有共享配置 | 忽略 |
+
+实际目录划分：
+
+```text
+compose/
+  standalone/<app>/          # 各 APP 的独立 compose
+  all_in_one/                # 生产聚合 compose
+  snippets/
+    example/                 # 公开示例片段
+    private/                 # 用户自定义的私有片段（忽略）
+  tool/                      # 维护工具与工具容器
+  build_resource/            # 公共构建资源
+env/
+  example/                   # 公开示例环境变量（如 global_default.env）
+  private/                   # 用户自定义的全局私有环境变量（忽略）
+  default/<app>/             # APP 专属私有环境变量（忽略）
+volume/
+  example/<app>/             # 公开示例数据/模板
+  default/<app>/             # APP 运行期持久化数据（忽略）
+```
+
+### 各目录职责
+
+* `./compose/standalone/<app>/`：只存放该 APP 的 compose 配置；可以直接进入目录执行 `docker compose up -d`。
+* `./compose/all_in_one/`：生产聚合配置，用于统一拉起已投产 APP 并管理启动顺序。
+* `./compose/snippets/<namespace>/`：跨 APP 共享的 compose 片段；`private` 留给用户自定义和覆盖，Git 忽略。
+* `./compose/tool/`：维护工具，包含容器化脚本的 compose 定义与测试用例。
+* `./compose/build_resource/`：公共构建资源。
+* `./compose` 中可被 Git 跟踪的文件不得包含敏感信息；`docker-compose.yaml` 推荐通过 `extends`/`include` 引用可公开模板或 `./compose/snippets/private` 中的片段。
+* `./compose` 下的 `default.env` 由本项目统一维护，不应自行修改。
+* `./env/example/`：公开示例环境变量，由 Git 跟踪，例如 `global_default.env`。
+* `./env/private/`：用户自定义的全局私有环境变量目录，被 Git 忽略；`global_default.env` 以 `./env/example/global_default.env` 为模板，可按需修改，统一身份区块由项目维护。
+* `./env/default/<app>/`：APP 专属私有环境变量，通过 `env_file` 引用，被 Git 忽略。
+* `./volume/example/<app>/`：公开示例数据与配置模板，由 Git 跟踪。
+* `./volume/default/<app>/`：APP 运行期持久化数据，被 Git 忽略。
+
+### 统一运行身份
+
+所有容器共用同一个普通用户 UID/GID；该身份从宿主机现有普通用户/组中选择并应用到容器配置。
+
+* 默认值为 `1000:1000`；实际值保存在 `./env/private/global_default.env` 的 `PUID`、`PGID` 中。
+* 直接声明 `user:` 字段的服务，通过 `docker-compose.override.yaml` 与 `./compose/snippets/private/<app>.yaml` 覆盖；其余身份相关服务统一注入 `PUID`、`PGID`。
+* gitea 通过入口脚本将 `PUID`/`PGID` 映射为镜像内部使用的 `USER_UID`/`USER_GID`；ttyd 使用独立身份（PUID/PGID=33），不参与统一覆盖。
+
+### WebAPP 端口号分配
+
+Web APP 端口号固定。需要添加请开 Pull Request。
 
 | 端口号 | 用途 |
 |:-:|:-|
@@ -143,47 +190,3 @@
 |`curriculum-vitae-web-server`|NULL|
 |`teddysun/xray`|`latest`|
 |`wxhere/bitcomet`|`latest`|
-
-## LINUX 账户分配
-
-### 同名同ID的部分
-
-* 这部分表格枚举的都是 用户名 和 组名 相同，UID 和 GID 相同的账户
-
-| 用户名 | ID |
-|-:|:-|
-|www-data|33|
-|metacubex|2002|
-|`reserve`|2003|
-|jenkins|2004|
-|qbtuser|2005|
-|code-server|2006|
-|peerbanhelper|2007|
-|transmission|2008|
-|gitea|2009|
-|libreoffice|2010|
-|`reserve`|`2011~3000`|
-|gitlab|3001|
-|gitlab-consul|3002|
-|gitlab-mattermost|3003|
-|gitlab-prometheus|3004|
-|gitlab-psql|3005|
-|gitlab-redis|3006|
-|gitlab-registry|3007|
-|gitlab-www|3008|
-
-### 独立组的部分
-
-| 组名 | ID |说明|
-|-:|:-|:-|
-|`reserve`|`1500~1998`|预留分配|
-|btuser|1999|能读写BitTorrent公共下载目录的用户组|
-|docker|2000|能读写 Docker Unix Domain Socket 的用户组|
-
-### 用户额外追加组的部分
-
-| 用户名 | 组名 |
-|-:|:-|
-|qbtuser|btuser|
-|jenkins|docker|
-|gitea|docker|

@@ -4,7 +4,7 @@
 services:
   gitea:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: ./gitea_default.env
         required: true # default
@@ -20,6 +20,9 @@ services:
       - /etc/localtime:/etc/localtime:ro
       # 持久化
       - /mnt/justsave/docker/volume/default/gitea/moved_root/data:/data
+      # 统一身份映射：把 PUID/PGID 转成镜像内部变量
+      - ./entrypoint.sh:/entrypoint.sh:ro
+    entrypoint: ["/entrypoint.sh"]
     logging:
       options:
         max-size: 4m
@@ -33,7 +36,7 @@ services:
 
   gitea_runner:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: ./gitea_runner_default.env
         required: true # default

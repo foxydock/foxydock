@@ -1,0 +1,21 @@
+services:
+  user_init:
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONUTF8: "1"
+    user: "0:0"  # 卷属主与 pptpd 权限修正需要 root
+    stdin_open: true
+    tty: true
+    image: python:3-alpine
+    volumes:
+      - ../../..:/mnt/justsave/docker
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+      - /etc/localtime:/etc/localtime:ro
+    entrypoint:
+      - /mnt/justsave/docker/compose/tool/user_init/entrypoint.sh
+    logging:
+      options:
+        max-size: 4m
+    network_mode: none

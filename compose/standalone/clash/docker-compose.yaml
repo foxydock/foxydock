@@ -4,7 +4,7 @@ services:
   # official docs URL=https://wiki.metacubex.one/
   clash:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
     labels:
       - com.centurylinklabs.watchtower.enable=false
@@ -30,7 +30,7 @@ services:
 
   # official repo URL=https://github.com/MetaCubeX/metacubexd
   metacubexd:
-    user: '2002'
+    user: '1000:1000'
     image: ghcr.io/metacubex/metacubexd:latest
     container_name: metacubexd
     pull_policy: always

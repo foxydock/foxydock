@@ -5,7 +5,7 @@
 services:
   code_server:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: ./default.env
         required: true # default
@@ -14,7 +14,7 @@ services:
     labels:
       - com.centurylinklabs.watchtower.enable=false
       - cc.xfl12345.code.share.docker.setup.localbuild=true
-    user: 2006:2006
+    user: 1000:1000
     image: localbuild/code-server
     container_name: code-server
     pull_policy: build

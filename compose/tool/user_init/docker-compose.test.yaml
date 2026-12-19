@@ -1,0 +1,14 @@
+services:
+  test:
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONUTF8: "1"
+    image: python:3-alpine
+    volumes:
+      - ../../..:/src:ro
+    entrypoint:
+      - python3
+      - /src/compose/tool/user_init/test.py
+    network_mode: none
+    restart: "no"

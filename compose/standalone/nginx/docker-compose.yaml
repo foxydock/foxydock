@@ -55,4 +55,8 @@ services:
       options:
         max-size: 4m
     network_mode: host
-    restart: always
+    # nginx 自带 master/worker 保活，正常情况下不会自行退出；
+    # 无论是 entrypoint 初始化失败（数据缺失等），还是 nginx 自身异常退出（配置错误等），
+    # 都说明存在致命问题，继续重启只会把现场冲掉并刷屏日志。
+    # 停在这里，保留现场便于排查；异常退出后不会自动恢复，需人工排查后重新拉起。
+    restart: "no"

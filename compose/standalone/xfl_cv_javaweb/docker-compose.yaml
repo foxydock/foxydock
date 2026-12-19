@@ -2,7 +2,7 @@
 services:
   xfl_cv_javaweb:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: ./default.env
         required: true # default
@@ -10,7 +10,7 @@ services:
         required: false
     labels:
       - com.centurylinklabs.watchtower.enable=false
-    user: '1000'
+    user: '1000:1000'
     image: curriculum-vitae-web-server
     container_name: xfl-cv-javaweb
     pull_policy: never

@@ -5,7 +5,7 @@ services:
 
   netclient:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: /mnt/justsave/docker/env/default/netmaker/netmaker-client.env
         required: true
@@ -30,7 +30,7 @@ services:
 
   netmaker:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: ./default_netmaker.env
         required: true # default
@@ -53,7 +53,7 @@ services:
 
   netmaker_ui:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: /mnt/justsave/docker/env/default/netmaker/netmaker-ui.env
         required: true
@@ -97,7 +97,7 @@ services:
 
   coredns:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: /mnt/justsave/docker/env/default/netmaker/netmaker.env
         required: true
@@ -121,7 +121,7 @@ services:
 
   mq:
     env_file:
-      - path: /mnt/justsave/docker/compose/global_default.env
+      - path: /mnt/justsave/docker/env/private/global_default.env
         required: true
       - path: /mnt/justsave/docker/env/default/netmaker/netmaker.env
         required: true
