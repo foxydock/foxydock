@@ -42,20 +42,23 @@ IDENTITY_KEY_PREFIXES = (
     "USER_GID=",
 )
 
-# APP 目录、服务名、注入方式、UID 变量名、GID 变量名。
+# APP 目录、服务名、注入方式。
+# 注入方式对应共享身份片段中的 identity_user / identity_env 模板。
 IDENTITY_APPS = (
-    ("clash", "metacubexd", "user", "", ""),
-    ("code_server", "code_server", "user", "", ""),
-    ("headscale", "headscale_webui", "user", "", ""),
-    ("xfl_cv_javaweb", "xfl_cv_javaweb", "user", "", ""),
-    ("qbittorrent_nox", "qbittorrent_nox", "env", "PUID", "PGID"),
-    ("transmission", "transmission", "env", "PUID", "PGID"),
-    ("libreoffice", "libreoffice", "env", "PUID", "PGID"),
-    ("peer_ban_helper", "peerbanhelper", "env", "PUID", "PGID"),
-    ("jenkins", "jenkins", "env", "PUID", "PGID"),
-    ("gitea", "gitea", "env", "PUID", "PGID"),
-    ("puter", "puter", "env", "PUID", "PGID"),
+    ("clash", "metacubexd", "user"),
+    ("code_server", "code_server", "user"),
+    ("headscale", "headscale_webui", "user"),
+    ("xfl_cv_javaweb", "xfl_cv_javaweb", "user"),
+    ("qbittorrent_nox", "qbittorrent_nox", "env"),
+    ("transmission", "transmission", "env"),
+    ("libreoffice", "libreoffice", "env"),
+    ("peer_ban_helper", "peerbanhelper", "env"),
+    ("jenkins", "jenkins", "env"),
+    ("gitea", "gitea", "env"),
+    ("puter", "puter", "env"),
 )
+
+IDENTITY_SNIPPET_NAME = "identity.yaml"
 
 # 统一身份需要覆盖的卷目录（相对项目根）。只列身份相关服务的持久化路径，
 # 不整目录递归，避免误改同一 APP 下以 root 运行的服务数据（例如 gitea_runner）。
@@ -526,20 +529,28 @@ def resolve_identity(
     )
 
 
-def build_snippet(app: tuple[str, str, str, str, str], uid: int, gid: int) -> str:
-    app_dir, service_name, mode, uid_env_name, gid_env_name = app
-    lines = ["services:", f"  {service_name}:"]
-    if mode == "user":
-        lines.append(f'    user: "{uid}:{gid}"')
-    elif mode == "env":
-        if not uid_env_name or not gid_env_name:
-            die(f"错误：env 型身份缺少变量名（APP[{app_dir}]）。")
-        lines.append("    environment:")
-        lines.append(f'      {uid_env_name}: "{uid}"')
-        lines.append(f'      {gid_env_name}: "{gid}"')
-    else:
+def build_identity_snippet(uid: int, gid: int) -> str:
+    return (
+        "services:\n"
+        "  identity_user:\n"
+        f'    user: "{uid}:{gid}"\n'
+        "  identity_env:\n"
+        "    environment:\n"
+        f'      {ENV_PUID}: "{uid}"\n'
+        f'      {ENV_PGID}: "{gid}"\n'
+    )
+
+
+def build_override_content(app_dir: str, service_name: str, mode: str) -> str:
+    if mode not in ("user", "env"):
         die(f"错误：未知身份模式[{mode}]（APP[{app_dir}]）。")
-    return "\n".join(lines) + "\n"
+    return (
+        "services:\n"
+        f"  {service_name}:\n"
+        "    extends:\n"
+        f"      file: ../../snippets/private/{IDENTITY_SNIPPET_NAME}\n"
+        f"      service: identity_{mode}\n"
+    )
 
 
 def write_projection(paths: InitPaths, uid: int, gid: int) -> None:
@@ -547,22 +558,19 @@ def write_projection(paths: InitPaths, uid: int, gid: int) -> None:
     ensure_dir(paths.snippets_dir, owner)
     changed_count = 0
 
+    snippet_path = paths.snippets_dir / IDENTITY_SNIPPET_NAME
+    if write_if_changed(snippet_path, build_identity_snippet(uid, gid), owner=owner):
+        changed_count += 1
+        log(f"已生成[{snippet_path}]")
+
     for app in IDENTITY_APPS:
-        app_dir = app[0]
+        app_dir, service_name, mode = app
         service_dir = paths.compose_dir / "standalone" / app_dir
         if not service_dir.is_dir():
             die(f"错误：找不到 APP 目录[{service_dir}]。")
 
-        snippet_path = paths.snippets_dir / f"{app_dir}.yaml"
-        if write_if_changed(snippet_path, build_snippet(app, uid, gid), owner=owner):
-            changed_count += 1
-            log(f"已生成[{snippet_path}]")
-
         override_path = service_dir / "docker-compose.override.yaml"
-        override_content = (
-            "include:\n"
-            f"  - path: ../../snippets/private/{app_dir}.yaml\n"
-        )
+        override_content = build_override_content(app_dir, service_name, mode)
         if write_if_changed(override_path, override_content, owner=owner):
             changed_count += 1
             log(f"已生成[{override_path}]")

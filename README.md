@@ -25,7 +25,7 @@
 
 ## Quick Start
 
-* 首次使用需要运行一次 `./compose/user_init.sh`，按提示选择统一运行身份；脚本会准备好后续可修改的 `./env/private/global_default.env`、`./compose/snippets/private/*` 以及身份相关 APP 的 `docker-compose.override.yaml`，并修正相关卷目录属主。
+* 首次使用需要运行一次 `./compose/user_init.sh`，按提示选择统一运行身份；脚本会准备好后续可修改的 `./env/private/global_default.env`、共享身份片段 `./compose/snippets/private/identity.yaml` 以及身份相关 APP 的 `docker-compose.override.yaml`，并修正相关卷目录属主。
 * 需要重新选择身份时运行 `./compose/user_init.sh --reconfigure`；非交互环境可导出 `PUID`、`PGID` 跳过选择。
 * 配合 `./compose/standalone` 各个 APP 目录里的 `README.MD` 使用。  
   （注意，这些 `README.MD` 不一定是最新的，不一定跟得上官方发布的新版本。如有过时内容，欢迎提交 PR 修正）
@@ -89,7 +89,7 @@ volume/
 所有容器共用同一个普通用户 UID/GID；该身份从宿主机现有普通用户/组中选择并应用到容器配置。
 
 * 默认值为 `1000:1000`；实际值保存在 `./env/private/global_default.env` 的 `PUID`、`PGID` 中。
-* 直接声明 `user:` 字段的服务，通过 `docker-compose.override.yaml` 与 `./compose/snippets/private/<app>.yaml` 覆盖；其余身份相关服务统一注入 `PUID`、`PGID`。
+* 直接声明 `user:` 字段的服务，通过 `docker-compose.override.yaml` 里的 `extends` 与 `./compose/snippets/private/identity.yaml` 覆盖；其余身份相关服务统一注入 `PUID`、`PGID`。
 * gitea 通过入口脚本将 `PUID`/`PGID` 映射为镜像内部使用的 `USER_UID`/`USER_GID`；ttyd 使用独立身份（PUID/PGID=33），不参与统一覆盖。
 
 ### WebAPP 端口号分配

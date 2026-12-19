@@ -196,23 +196,30 @@ def main() -> int:
     assert_contains(env_text, f"PGID={TARGET_GID}\n", "全局 env 写入 PGID")
     assert_eq("APP_UID=" in env_text or "USER_UID=" in env_text, False, "全局 env 不含非约定别名")
 
-    clash_snippet = WORK / "compose/snippets/private/clash.yaml"
-    assert_contains(
-        clash_snippet.read_text(encoding="utf-8"),
-        f'user: "{TARGET_UID}:{TARGET_GID}"',
-        "user 型服务写入 user 字段",
+    snippet_path = WORK / "compose/snippets/private/identity.yaml"
+    snippet_text = snippet_path.read_text(encoding="utf-8")
+    assert_contains(snippet_text, "identity_user:", "共享片段包含 user 模板")
+    assert_contains(snippet_text, f'user: "{TARGET_UID}:{TARGET_GID}"', "user 型身份写入模板")
+    assert_contains(snippet_text, "identity_env:", "共享片段包含 env 模板")
+    assert_contains(snippet_text, f'PUID: "{TARGET_UID}"', "env 型身份写入 PUID")
+    assert_contains(snippet_text, f'PGID: "{TARGET_GID}"', "env 型身份写入 PGID")
+    assert_eq("USER_UID" in snippet_text or "USER_GID" in snippet_text, False, "共享片段不含 USER_UID/USER_GID")
+    assert_eq(
+        sorted(path.name for path in (WORK / "compose/snippets/private").glob("*.yaml")),
+        ["identity.yaml"],
+        "仅保留共享身份片段",
     )
-    gitea_snippet = WORK / "compose/snippets/private/gitea.yaml"
-    gitea_text = gitea_snippet.read_text(encoding="utf-8")
-    assert_contains(gitea_text, f'PUID: "{TARGET_UID}"', "gitea 使用 PUID")
-    assert_contains(gitea_text, f'PGID: "{TARGET_GID}"', "gitea 使用 PGID")
-    assert_eq("USER_UID" in gitea_text or "USER_GID" in gitea_text, False, "gitea 不含 USER_UID/USER_GID")
 
     override = WORK / "compose/standalone/clash/docker-compose.override.yaml"
+    override_text = override.read_text(encoding="utf-8")
+    assert_contains(override_text, "    extends:", "override 使用 extends")
+    assert_contains(override_text, "file: ../../snippets/private/identity.yaml", "override 引用共享片段")
+    assert_contains(override_text, "service: identity_user", "override 引用 user 模板")
+    gitea_override = WORK / "compose/standalone/gitea/docker-compose.override.yaml"
     assert_contains(
-        override.read_text(encoding="utf-8"),
-        "path: ../../snippets/private/clash.yaml",
-        "override 使用相对 include 路径",
+        gitea_override.read_text(encoding="utf-8"),
+        "service: identity_env",
+        "gitea override 引用 env 模板",
     )
     assert_eq(
         (WORK / "compose/standalone/ttyd/docker-compose.override.yaml").exists(),
@@ -221,7 +228,7 @@ def main() -> int:
     )
 
     assert_eq(owner(env_path), (OWNER_UID, OWNER_GID), "全局 env 归还项目属主")
-    assert_eq(owner(clash_snippet), (OWNER_UID, OWNER_GID), "snippet 归还项目属主")
+    assert_eq(owner(snippet_path), (OWNER_UID, OWNER_GID), "snippet 归还项目属主")
     assert_eq(owner(override), (OWNER_UID, OWNER_GID), "override 归还项目属主")
 
     code_file = WORK / "volume/default/code_server/moved_root/home/coder/project/file.txt"
